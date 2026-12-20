@@ -466,13 +466,9 @@ function renderImports(st) {
 }
 
 let stockFilter = 'all', editStock = null;
-function renderStock(st) {
-  const q = norm($('#sSearch').value);
-  const list = st.filter(s => (stockFilter === 'all' || s.status === stockFilter) && norm(s.name).includes(q))
-    .sort((a, b) => ({out: 0, low: 1, ok: 2}[a.status] - {out: 0, low: 1, ok: 2}[b.status]) || a.name.localeCompare(b.name, 'vi'));
-  $('#stockList').innerHTML = list.length ? list.map(s => `
-    <details class="item" data-k="s-${s.id}"${dOpen('s-' + s.id) || (editStock === s.id ? ' open' : '')}>
-      <summary class="top"><span class="name">${esc(s.name)}</span>${badge(s.status)}</summary>
+function lotHtml(s) {
+  return `<div class="lot" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+      <div class="top"><span class="name">Nhập ${dmy(s.date)}</span>${badge(s.status)}</div>
       <div class="bar ${s.status === 'ok' ? '' : s.status}"><i style="width:${Math.round(s.ratio * 100)}%"></i></div>
       <div class="stats">
         <div><small>Còn lại</small>${gm(s.remaining)}</div>
@@ -498,6 +494,30 @@ function renderStock(st) {
         <div class="muted" style="margin-bottom:8px">Sửa “Đã dùng (phần)” thì số gam còn lại tự tính theo (và ngược lại).</div>
         <div class="row"><button class="btn small" type="submit">💾 Lưu</button><button class="link" type="button" data-act="cancel-stock">Hủy</button></div>
       </form>` : `<div class="row"><button class="link" data-act="edit-stock" data-id="${s.id}">✏️ Sửa tồn kho</button></div>`}
+    </div>`;
+}
+function renderStock(st) {
+  const q = norm($('#sSearch').value);
+  const groups = new Map();
+  st.filter(s => norm(s.name).includes(q)).forEach(s => { const k = norm(s.name); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+  const merged = [...groups.entries()].map(([k, arr]) => {
+    const grams = arr.reduce((a, s) => a + s.grams, 0), remaining = arr.reduce((a, s) => a + Math.max(0, s.remaining), 0);
+    const ratio = grams > 0 ? remaining / grams : 0;
+    const status = remaining <= 0 ? 'out' : (ratio <= 0.25 ? 'low' : 'ok');
+    return {k, name: arr[0].name, arr, grams, remaining, used: Math.max(0, grams - remaining), ratio, status};
+  }).filter(g => stockFilter === 'all' || g.status === stockFilter)
+    .sort((a, b) => ({out: 0, low: 1, ok: 2}[a.status] - {out: 0, low: 1, ok: 2}[b.status]) || a.name.localeCompare(b.name, 'vi'));
+  $('#stockList').innerHTML = merged.length ? merged.map(g => `
+    <details class="item" data-k="g-${esc(g.k)}"${dOpen('g-' + g.k) || (g.arr.some(s => s.id === editStock) ? ' open' : '')}>
+      <summary class="top"><span class="name">${esc(g.name)}</span>${badge(g.status)}</summary>
+      <div class="bar ${g.status === 'ok' ? '' : g.status}"><i style="width:${Math.round(g.ratio * 100)}%"></i></div>
+      <div class="stats">
+        <div><small>Còn lại</small>${gm(g.remaining)}</div>
+        <div><small>Tổng nhập</small>${gm(g.grams)}</div>
+        <div><small>Đã dùng</small>${gm(g.used)}</div>
+        <div><small>Tỷ lệ</small>${num(g.ratio * 100)}%</div>
+      </div>
+      ${g.arr.map(lotHtml).join('')}
     </details>`).join('') : `<div class="empty">${st.length ? 'Không có nguyên liệu phù hợp bộ lọc.' : 'Kho đang trống. Hãy nhập hàng ở tab Nhập kho.'}</div>`;
 }
 $('#stockList').addEventListener('submit', e => {
