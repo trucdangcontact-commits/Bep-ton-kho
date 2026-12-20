@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2f6f4f">
-<title>Bếp Thông Minh Chúng Tôi</title>
+<title>Bếp Thông Minh</title>
 <style>
 :root{
   --bg:#f5f3ee; --card:#fff; --ink:#1f2a24; --muted:#6b7770; --line:#e3e0d6;
@@ -23,11 +23,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;max-width:100%;overflow-x:hidden}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{background:var(--brand);color:var(--brand-ink);padding:14px 16px calc(14px);padding-top:max(14px,env(safe-area-inset-top))}
+header{background:var(--brand);color:var(--brand-ink);padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
 header .wrap{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-header h1{font-size:19px;margin:0}
+header h1{font-size:16px;margin:0}
 header p{margin:0;font-size:13px;opacity:.85}
-header .pill{background:rgba(255,255,255,.2);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+header .pill{background:rgba(255,255,255,.2);padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
 /* form công thức: nhiều nguyên liệu */
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
 .rrow:first-child{border-top:0}
@@ -108,7 +108,7 @@ nav button.on{color:var(--brand)}
 <div id="loading" hidden>⏳ Đang tải dữ liệu online…</div>
 <header>
   <div class="wrap">
-    <div><h1>🧺 Bếp Thông Minh Chúng Tôi</h1><p>Kho thực phẩm &amp; Thực đơn</p></div>
+    <div><h1>🧺 Bếp Thông Minh</h1></div>
     <div class="side"><div class="pill" id="khoCount">Kho: 0</div><div class="sync" id="sync" data-s="loading">⏳ Đang tải…</div></div>
   </div>
 </header>
@@ -117,7 +117,6 @@ nav button.on{color:var(--brand)}
   <!-- 1. NHẬP KHO -->
   <section class="view" id="v-nhap">
     <h2>📥 Nhập Kho &amp; Chia Phần</h2>
-    <p class="hint">Nhập nguyên liệu mới mua. Tên không được trùng nhau.</p>
     <form class="card" id="fImport" autocomplete="off">
       <div class="field"><label for="iName">Nguyên liệu</label><input id="iName" placeholder="VD: Ba rọi heo" required></div>
       <div class="two">
