@@ -9,132 +9,165 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#2f6f4f">
 <title>Bếp Thông Minh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f5f3ee; --card:#fff; --ink:#1f2a24; --muted:#6b7770; --line:#e3e0d6;
-  --brand:#2f6f4f; --brand-ink:#fff; --input:#fff8d6; --input-line:#e8d98a;
-  --ok:#2f6f4f; --ok-bg:#e3f1ea; --low:#a86a00; --low-bg:#fdf0d5; --out:#b3261e; --out-bg:#fbe4e2; --none:#5d6761; --none-bg:#e8eae7;
-  --danger:#b3261e;
+  --bg:#f3f5f2; --card:#fff; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --soft:#f1f5f9;
+  --brand:#21573f; --brand-hover:#1a4632; --brand-ink:#fff; --brand-soft:#e8f1ec;
+  --input:#f8fafc; --input-line:#e2e8f0;
+  --ok:#047857; --ok-bg:#d1fae5; --low:#b45309; --low-bg:#fef3c7; --out:#e11d48; --out-bg:#ffe4e6; --none:#64748b; --none-bg:#f1f5f9;
+  --danger:#e11d48; --shadow:0 1px 2px rgba(15,23,42,.05);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#141916; --card:#1d2420; --ink:#e8ede9; --muted:#95a39a; --line:#2f3a34;
-    --brand:#58b98a; --brand-ink:#0d1a13; --input:#2c2a14; --input-line:#5c5426;
-    --ok:#7bd1a3; --ok-bg:#1f3a2c; --low:#f0b756; --low-bg:#3b2f14; --out:#ff8a80; --out-bg:#43201d; --none:#aab3ad; --none-bg:#2a322d;
-    --danger:#ff8a80;
+    --bg:#111613; --card:#1a201c; --ink:#e7ece8; --muted:#94a39a; --line:#2a332e; --soft:#222a25;
+    --brand:#4fae82; --brand-hover:#5fc093; --brand-ink:#0b1710; --brand-soft:#1d3328;
+    --input:#151a17; --input-line:#2f3a34;
+    --ok:#6ee7b7; --ok-bg:#14352a; --low:#fbbf24; --low-bg:#3a2d10; --out:#fb7185; --out-bg:#3f1820; --none:#a3b0a8; --none-bg:#242c27;
+    --danger:#fb7185; --shadow:none;
   }
 }
 *{box-sizing:border-box}
 html,body{margin:0;max-width:100%;overflow-x:hidden}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{background:var(--brand);color:var(--brand-ink);padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(70px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+svg{display:block}
+/* Header gọn */
+header{background:var(--brand);color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:6}
 header .wrap{max-width:720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-header h1{font-size:16px;margin:0}
-header p{margin:0;font-size:13px;opacity:.85}
-header .pill{background:rgba(255,255,255,.2);padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
-/* form công thức: nhiều nguyên liệu */
-.rrow{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
-.rrow:first-child{border-top:0}
-.rrow .rnote{grid-column:1 / 3;display:flex;gap:8px}
-.rrow .rnote input{flex:1}
-header .side{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
-.sync{font-size:12px;opacity:.92;white-space:nowrap}
-.sync[data-s=offline]{background:#fff3cd;color:#7a4b00;padding:1px 9px;border-radius:99px;font-weight:700;opacity:1}
+header .brandbox{display:flex;align-items:center;gap:10px;min-width:0}
+header .logo{width:32px;height:32px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#d1fae5}
+header h1{font-size:14px;font-weight:700;margin:0;line-height:1.2}
+.sync{font-size:11px;color:rgba(209,250,229,.9);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.sync::before{content:'';width:6px;height:6px;border-radius:50%;background:#6ee7b7;flex-shrink:0}
+.sync[data-s=saving]::before,.sync[data-s=pending]::before,.sync[data-s=loading]::before{background:#fcd34d}
+.sync[data-s=offline]{color:#fde68a;font-weight:600}
+.sync[data-s=offline]::before{background:#fb7185}
+header .pill{background:rgba(255,255,255,.15);padding:4px 6px 4px 10px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px}
+header .pill b{background:#fff;color:#21573f;font-size:11px;padding:2px 7px;border-radius:99px;line-height:1.2}
 #loading{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;font-weight:600;color:var(--muted)}
 #loading[hidden]{display:none}
-main{max-width:720px;margin:0 auto;padding:16px}
+main{max-width:720px;margin:0 auto;padding:14px}
 .view[hidden]{display:none}
-h2{font-size:18px;margin:0 0 4px}
-.hint{color:var(--muted);font-size:13.5px;margin:0 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.view>*+*{margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:16px;font-weight:700;margin:0;color:var(--ink)}
+.sub{font-size:12px;color:var(--muted);margin:1px 0 0}
+h3.sec{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0}
+.hint{color:var(--muted);font-size:12.5px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin:0 0 4px}
 .field{margin-bottom:10px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-input,select,textarea{width:100%;min-width:0;max-width:100%;font:inherit;color:var(--ink);padding:10px 12px;border-radius:10px;border:1.5px solid var(--input-line);background:var(--input);min-height:44px}
-input[type=date],input[type=datetime-local]{background:#e6f1fb;border-color:#a9c9e8;display:block;min-width:0;max-width:100%}
-@media (prefers-color-scheme:dark){input[type=date],input[type=datetime-local]{background:#1d2b38;border-color:#35526b}}
-input:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px}
-input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--brand)}
-.calc{background:var(--none-bg);border-radius:10px;padding:9px 12px;font-size:14px;color:var(--muted);margin-bottom:10px}
-.calc b{color:var(--ink)}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
-.btn{background:var(--brand);color:var(--brand-ink)}
+input,select,textarea{width:100%;min-width:0;max-width:100%;font:inherit;font-size:14px;color:var(--ink);padding:8px 12px;border-radius:12px;border:1px solid var(--input-line);background:var(--input);min-height:38px;transition:border-color .15s,background .15s}
+input::placeholder{color:#94a3b8}
+input[type=date],input[type=datetime-local]{display:block;font-size:13px;font-weight:500}
+input:focus,select:focus,textarea:focus{outline:none;background:var(--card);border-color:var(--brand);box-shadow:0 0 0 3px rgba(33,87,63,.1)}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--brand)}
+input[type=search]{background:var(--card)}
+.calc{background:var(--brand-soft);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.calc b{color:var(--brand)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:9px 14px;min-height:40px;font-weight:600;font-size:14px;transition:background .15s,color .15s}
+.btn{background:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow)}
+.btn:hover{background:var(--brand-hover)}
 .btn.block{width:100%}
-.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
-.btn.small,.link{min-height:36px;padding:6px 12px;font-size:14px}
-.link{background:var(--none-bg);color:var(--ink)}
+.btn.ghost{background:var(--card);color:var(--brand);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{background:var(--soft)}
+.btn.small,.link{min-height:32px;padding:5px 11px;font-size:12.5px;font-weight:500;border-radius:10px}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px}
+.link{background:var(--soft);color:var(--ink)}
+.link:hover{filter:brightness(.97)}
 .link.danger{color:var(--danger)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row.between{justify-content:space-between}
-.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
-.item .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}
+.muted{color:var(--muted);font-size:12px}
+/* Danh sách: gom vào 1 khung, chia dòng mảnh */
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.list:has(>.empty){background:transparent;border:0;box-shadow:none}
+.item,.list>.card{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:11px 14px;margin:0;box-shadow:none}
+.item:first-child,.list>.card:first-child{border-top:0}
+.item .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:center}
 .item .top+.line{border-top:0}
 details.item>summary,details.card>summary{list-style:none;cursor:pointer}
-#stockList .stats{grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
-#stockList .stats div{padding:4px 7px;font-size:13px}
-#stockList .stats small{font-size:10.5px}
 details>summary::-webkit-details-marker{display:none}
-details>summary::after{content:'\25B8';margin-left:8px;color:var(--muted);font-size:14px;flex-shrink:0}
-details[open]>summary::after{content:'\25BE'}
+details>summary::after{content:'';width:7px;height:7px;border-right:1.8px solid #94a3b8;border-bottom:1.8px solid #94a3b8;transform:rotate(-45deg);margin-left:8px;flex-shrink:0;transition:transform .15s}
+details[open]>summary::after{transform:rotate(45deg)}
 details.item[open]>summary{margin-bottom:8px}
+details.item:not([open]):hover,.list>details.card:not([open]):hover{background:var(--input)}
+#stockList .stats{grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
 .sugg .grow{min-width:0}
 .sugg button{flex-shrink:0}
 .item,.card{min-width:0}
-.item .name{font-weight:700}
-.muted{color:var(--muted);font-size:13px}
+.item .name{font-weight:600;font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:6px;margin:8px 0}
-.stats div{background:var(--bg);border-radius:8px;padding:6px 8px;font-weight:600;font-size:14.5px}
-.stats small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
-.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.stats div{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:5px 8px;font-weight:600;font-size:13px}
+.stats small{display:block;font-weight:500;font-size:10.5px;color:var(--muted)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
 .b-ok{background:var(--ok-bg);color:var(--ok)} .b-low{background:var(--low-bg);color:var(--low)} .b-out{background:var(--out-bg);color:var(--out)} .b-none{background:var(--none-bg);color:var(--none)}
-.bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;margin:8px 0 4px}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px}
 .bar i{display:block;height:100%;background:var(--ok)} .bar.low i{background:var(--low)} .bar.out i{background:var(--out)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
-.chip{background:var(--card);border:1.5px solid var(--line);color:var(--ink);white-space:nowrap;min-height:38px;padding:6px 14px;border-radius:99px}
-.chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.empty{text-align:center;color:var(--muted);padding:28px 12px;border:2px dashed var(--line);border-radius:14px}
-.cookrow{display:grid;grid-template-columns:28px minmax(0,1fr) 96px;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap;min-height:30px;padding:4px 12px;border-radius:99px;font-size:12px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:24px 12px;border:1.5px dashed var(--line);border-radius:16px}
+.cookrow{display:grid;grid-template-columns:24px minmax(0,1fr) 88px;gap:6px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .cookrow:first-child{border-top:0}
-.cookrow .info{grid-column:2 / 4;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.cookrow .info{grid-column:2 / 4;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .cookrow.over input[type=number]{border-color:var(--out)}
-.sugg{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.sugg:first-of-type{border-top:0}
-.group h3{margin:0 0 6px;font-size:16px}
-.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sugg{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.sugg:first-child{border-top:0}
+#suggList .hint{padding:12px 14px}
+.group h3{margin:0;font-size:14px;font-weight:600}
+.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
 .line .grow{flex:1;min-width:0}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.rrow:first-child{border-top:0}
+.rrow .rnote{grid-column:1 / 3;display:flex;gap:8px}
+.rrow .rnote input{flex:1}
+#fRecipe[hidden]{display:none}
+/* Thanh điều hướng dưới */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:4px 4px env(safe-area-inset-bottom);z-index:5}
 nav .wrap{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-nav button{background:transparent;color:var(--muted);border-radius:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:8px 2px;min-height:60px}
-nav button span{font-size:21px;line-height:1}
-nav button.on{color:var(--brand)}
-#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw;text-align:center}
+nav button{background:transparent;color:#94a3b8;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:500;padding:6px 2px;min-height:54px}
+nav button svg{width:20px;height:20px}
+nav button.on{color:var(--brand);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1e293b;color:#fff;padding:9px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw;text-align:center}
 #toast.show{opacity:1}
-/* Khối Nhập Kho: thu gọn kích thước */
-#v-nhap > h2:first-of-type{font-size:16px;margin:0 0 2px}
-#fImport{padding:10px;margin-bottom:10px;border-radius:12px}
-#fImport .field{margin-bottom:6px}
-#fImport label{font-size:12px;margin-bottom:2px}
-#fImport .two{gap:8px}
-#fImport input{padding:6px 9px;min-height:36px;font-size:14px;border-radius:8px}
-#fImport .calc{padding:6px 10px;font-size:13px;margin-bottom:6px}
-#fImport .btn{min-height:38px;padding:8px 12px;font-size:14px}
+.search{position:relative}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#94a3b8;pointer-events:none}
+.search input{padding-left:34px}
+.mrow{width:100%;background:transparent;border-radius:0;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:12px 14px;min-height:0;color:var(--ink)}
+.mrow:first-child{border-top:0}
+summary.top>:nth-child(2),details.group>summary>:nth-child(2){margin-left:auto}
+details.group>summary{flex-wrap:nowrap}
+#rToggle svg{transition:transform .15s}
+#rToggle.open svg{transform:rotate(45deg)}
+.mrow:hover{background:var(--input)}
+.mrow b{display:block;font-size:14px;font-weight:500}
+.mrow small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.mrow.danger b{color:var(--danger)}
 </style>
 </head>
 <body>
-<div id="loading" hidden>⏳ Đang tải dữ liệu online…</div>
+<div id="loading" hidden>Đang tải dữ liệu online…</div>
 <header>
   <div class="wrap">
-    <div><h1>🧺 Bếp Thông Minh</h1></div>
-    <div class="side"><div class="pill" id="khoCount">Kho: 0</div><div class="sync" id="sync" data-s="loading">⏳ Đang tải…</div></div>
+    <div class="brandbox">
+      <div class="logo"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 10h16l-1.5 9a2 2 0 01-2 1.6H7.5a2 2 0 01-2-1.6L4 10z"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+      <div><h1>Bếp Thông Minh</h1><div class="sync" id="sync" data-s="loading">Đang tải…</div></div>
+    </div>
+    <div class="pill">Kho <b id="khoCount">0</b></div>
   </div>
 </header>
 
 <main>
   <!-- 1. NHẬP KHO -->
   <section class="view" id="v-nhap">
-    <h2>📥 Nhập Kho &amp; Chia Phần</h2>
+    <div><h2>Nhập kho</h2><p class="sub">Nhập nguyên liệu và chia phần</p></div>
     <form class="card" id="fImport" autocomplete="off">
-      <div class="field"><label for="iName">Nguyên liệu</label><input id="iName" placeholder="VD: Ba rọi heo" required></div>
+      <div class="field"><label for="iName">Tên nguyên liệu</label><input id="iName" placeholder="VD: Ba rọi heo" required></div>
       <div class="two">
         <div class="field"><label for="iGrams">Khối lượng (g)</label><input id="iGrams" type="number" inputmode="decimal" step="any" min="0" placeholder="830" required></div>
         <div class="field"><label for="iPortions">Số phần chia</label><input id="iPortions" type="number" inputmode="numeric" step="1" min="1" value="1" required></div>
@@ -143,69 +176,70 @@ nav button.on{color:var(--brand)}
       <div class="calc" id="iCalc">Mỗi phần: <b>—</b></div>
       <div class="row"><button class="btn" style="flex:1" id="iSubmit">＋ Thêm vào kho</button><button type="button" class="btn ghost" id="iCancel" hidden>Hủy sửa</button></div>
     </form>
-    <div class="row between" style="margin-bottom:8px"><h2 style="font-size:16px">Lịch sử nhập hàng</h2><span class="muted" id="iCount"></span></div>
-    <div id="importList"></div>
+    <div class="head"><h3 class="sec">Lịch sử nhập hàng</h3><span class="muted" id="iCount"></span></div>
+    <div id="importList" class="list"></div>
   </section>
 
   <!-- 2. TỒN KHO -->
   <section class="view" id="v-ton" hidden>
-    <h2>📦 Tồn Kho Hiện Tại</h2>
-    <div class="field"><input id="sSearch" type="search" placeholder="🔍 Tìm nguyên liệu..." style="background:var(--card);border-color:var(--line)"></div>
+    <div><h2>Tồn kho</h2><p class="sub">Theo dõi còn đủ, sắp hết, hết hàng</p></div>
+    <div class="search"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="sSearch" type="search" placeholder="Tìm nguyên liệu..."></div>
     <div class="chips" id="sChips">
       <button class="chip on" data-filter="all">Tất cả</button>
       <button class="chip" data-filter="ok">Còn đủ</button>
       <button class="chip" data-filter="low">Sắp hết</button>
       <button class="chip" data-filter="out">Hết hàng</button>
     </div>
-    <div id="stockList"></div>
+    <div id="stockList" class="list"></div>
   </section>
 
   <!-- 3. NẤU ĂN -->
   <section class="view" id="v-nau" hidden>
-    <h2>🍳 Thực Đơn &amp; Nấu Ăn</h2>
+    <div><h2>Nấu ăn</h2><p class="sub">Chọn món để tự điền nguyên liệu và trừ kho</p></div>
     <div class="card">
       <div class="field"><label for="cDish">Tên món ăn</label><input id="cDish" list="dishList" placeholder="Chọn từ công thức hoặc gõ tên mới" autocomplete="off"></div>
-      <div class="field"><label for="cDate">Ngày giờ nấu</label><input id="cDate" type="datetime-local"></div>
+      <div class="row" style="align-items:flex-end;flex-wrap:nowrap;margin-bottom:10px">
+        <div style="flex:1;min-width:0"><label for="cDate">Thời gian nấu</label><input id="cDate" type="datetime-local"></div>
+        <button class="link" id="cAddRow" type="button" style="min-height:38px;flex-shrink:0">＋ Nguyên liệu</button>
+      </div>
       <div class="calc" id="cEditNote" hidden></div>
       <div id="cookRows"></div>
-      <div class="row" style="margin-top:8px"><button class="link" id="cAddRow" type="button">＋ Thêm nguyên liệu</button></div>
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" id="cConfirm">✅ Xác nhận nấu &amp; trừ kho</button><button type="button" class="btn ghost" id="cCancel" hidden>Hủy sửa</button></div>
     </div>
-    <div class="card" id="suggCard">
-      <h2 style="font-size:16px">🔍 Món nấu được từ tồn kho</h2>
-      <div id="suggList"></div>
-    </div>
-    <div class="row between" style="margin-bottom:8px"><h2 style="font-size:16px">📝 Lịch sử nấu ăn</h2><span class="muted" id="cCount"></span></div>
-    <div id="cookList"></div>
+    <h3 class="sec">Gợi ý từ tồn kho</h3>
+    <div class="list" id="suggCard"><div id="suggList"></div></div>
+    <div class="head"><h3 class="sec">Lịch sử nấu ăn</h3><span class="muted" id="cCount"></span></div>
+    <div id="cookList" class="list"></div>
   </section>
 
   <!-- 4. CÔNG THỨC -->
   <section class="view" id="v-congthuc" hidden>
-    <h2>📖 Công Thức Món Ăn</h2>
-    <form class="card" id="fRecipe" autocomplete="off">
+    <div class="head">
+      <div><h2>Công thức</h2><p class="sub" id="rSub">Danh sách món đã lưu</p></div>
+      <button type="button" class="btn sm" id="rToggle"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Thêm món</span></button>
+    </div>
+    <form class="card" id="fRecipe" autocomplete="off" hidden>
       <div class="field"><label for="rDish">Tên món ăn</label><input id="rDish" list="dishList" placeholder="VD: Ba rọi kho tiêu" required></div>
-      <label>Nguyên liệu và số phần sử dụng</label>
+      <label>Nguyên liệu &amp; số phần sử dụng</label>
       <div id="rRows"></div>
-      <button type="button" class="link" id="rAddRow" style="margin:6px 0 14px">＋ Thêm nguyên liệu</button>
+      <button type="button" class="link" id="rAddRow" style="margin:6px 0 12px">＋ Thêm dòng</button>
       <div class="row"><button class="btn" style="flex:1" id="rSubmit">💾 Lưu công thức</button><button type="button" class="btn ghost" id="rCancel" hidden>Hủy sửa</button></div>
     </form>
-    <div id="recipeList"></div>
+    <div id="recipeList" class="list"></div>
   </section>
 
-  <!-- 5. CÀI ĐẶT -->
+  <!-- 5. DỮ LIỆU -->
   <section class="view" id="v-caidat" hidden>
-    <h2>⚙️ Dữ liệu &amp; Sao lưu</h2>
-    <div class="card"><button class="btn block" id="bSync">🔄 Đồng bộ ngay</button></div>
-    <div class="card">
-      <button class="btn block" id="bExport">⬇️ Xuất file sao lưu (.json)</button>
-      <div style="height:10px"></div>
-      <button class="btn ghost block" id="bImport">⬆️ Nhập từ file sao lưu</button>
-      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    <div><h2>Dữ liệu</h2><p class="sub">Đồng bộ, sao lưu và khôi phục</p></div>
+    <div class="list">
+      <button type="button" class="mrow" id="bSync"><span><b>Đồng bộ ngay</b><small>Tải/lưu dữ liệu online</small></span><svg width="16" height="16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="mrow" id="bExport"><span><b>Xuất file sao lưu (.json)</b><small>Tải dữ liệu về máy</small></span><svg width="16" height="16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="mrow" id="bImport"><span><b>Nhập từ file sao lưu</b><small>Khôi phục từ file .json</small></span><svg width="16" height="16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="card">
-      <button class="btn ghost block" id="bSeed">📥 Nạp lại dữ liệu từ file Excel</button>
-      <div style="height:10px"></div>
-      <button class="link danger block" id="bReset" style="width:100%">🗑 Xóa toàn bộ dữ liệu</button>
+    <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    <div class="list">
+      <button type="button" class="mrow" id="bSeed"><span><b>Nạp lại dữ liệu từ file Excel</b><small>Thay bằng dữ liệu gốc ban đầu</small></span><svg width="16" height="16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="mrow danger" id="bReset"><span><b>Xóa toàn bộ dữ liệu</b><small>Không thể hoàn tác</small></span><svg width="16" height="16" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </section>
 </main>
@@ -214,11 +248,11 @@ nav button.on{color:var(--brand)}
 <datalist id="ingList"></datalist>
 
 <nav><div class="wrap" id="tabs">
-  <button data-tab="nhap"><span>📥</span>Nhập kho</button>
-  <button data-tab="ton"><span>📦</span>Tồn kho</button>
-  <button data-tab="nau"><span>🍳</span>Nấu ăn</button>
-  <button data-tab="congthuc"><span>📖</span>Công thức</button>
-  <button data-tab="caidat"><span>⚙️</span>Dữ liệu</button>
+  <button data-tab="nhap"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>Nhập kho</button>
+  <button data-tab="ton"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>Tồn kho</button>
+  <button data-tab="nau"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 11h16v2a7 7 0 01-7 7h-2a7 7 0 01-7-7v-2z"/><path d="M8 7c0-1 1-1.5 1-2.5M12 7c0-1 1-1.5 1-2.5M16 7c0-1 1-1.5 1-2.5"/></svg>Nấu ăn</button>
+  <button data-tab="congthuc"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5.5 8 5 5 5.5v13c3-.5 5.5 0 7 1 1.5-1 4-1.5 7-1v-13c-3-.5-5.5 0-7 1z"/><path d="M12 6.5v13"/></svg>Công thức</button>
+  <button data-tab="caidat"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--card)"/><circle cx="15" cy="12" r="2" fill="var(--card)"/><circle cx="8" cy="18" r="2" fill="var(--card)"/></svg>Dữ liệu</button>
 </div></nav>
 <div id="toast" role="status"></div>
 
@@ -348,7 +382,7 @@ function clean(d) {
 function cacheLocal() {
   try { localStorage.setItem(CACHE_KEY, JSON.stringify({data: S, version: serverVersion, dirty})); } catch (e) {}
 }
-const SYNC_TEXT = {ok: '☁️ Đã lưu online', saving: '⏳ Đang lưu online…', pending: '⏳ Đang lưu online…', offline: '⚠️ Chưa lưu được online', loading: '⏳ Đang tải…'};
+const SYNC_TEXT = {ok: 'Đã lưu online', saving: 'Đang lưu online…', pending: 'Đang lưu online…', offline: 'Chưa lưu được online', loading: 'Đang tải…'};
 function setSync(state, detail) {
   const el = $('#sync'); el.textContent = SYNC_TEXT[state]; el.dataset.s = state; el.title = detail || '';
 }
@@ -448,7 +482,7 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 /* ---------- Vẽ giao diện ---------- */
 function renderAll() {
   const st = computeStock();
-  $('#khoCount').textContent = 'Kho: ' + st.filter(s => s.remaining > 0).length;
+  $('#khoCount').textContent = st.filter(s => s.remaining > 0).length;
   $('#ingList').innerHTML = st.map(s => `<option value="${esc(s.name)}">`).join('');
   $('#dishList').innerHTML = [...new Set(S.recipes.map(r => r.dish))].map(d => `<option value="${esc(d)}">`).join('');
   renderImports(st); renderStock(st); renderCookRows(); renderSuggest(st); renderCooks(); renderRecipes();
@@ -758,10 +792,12 @@ $('#rAddRow').addEventListener('click', () => {
   rdraft.rows.push(blankRow()); renderRecipeRows();
   const ins = $$('#rRows input[data-f=ingredient]'); ins[ins.length - 1].focus();
 });
-function resetRecipeForm() { rdraft = {editing: null, rows: [blankRow(), blankRow()]}; $('#rDish').value = ''; renderRecipeRows(); }
+function openRecipeForm(open) { $('#fRecipe').hidden = !open; $('#rToggle span').textContent = open ? 'Đóng' : 'Thêm món'; $('#rToggle').classList.toggle('open', open); }
+$('#rToggle').addEventListener('click', () => { const open = $('#fRecipe').hidden; if (!open) resetRecipeForm(); openRecipeForm(open); if (open) $('#rDish').focus(); });
+function resetRecipeForm() { rdraft = {editing: null, rows: [blankRow(), blankRow()]}; $('#rDish').value = ''; renderRecipeRows(); openRecipeForm(false); }
 function loadRecipeForm(dish) { // nạp cả món vào form để sửa
   const rows = S.recipes.filter(r => norm(r.dish) === norm(dish)).map(r => ({ingredient: r.ingredient, portions: r.portions, note: r.note || ''}));
-  rdraft = {editing: dish, rows: rows.length ? rows : [blankRow()]}; $('#rDish').value = dish; renderRecipeRows();
+  rdraft = {editing: dish, rows: rows.length ? rows : [blankRow()]}; $('#rDish').value = dish; renderRecipeRows(); openRecipeForm(true);
 }
 $('#rCancel').addEventListener('click', resetRecipeForm);
 $('#fRecipe').addEventListener('submit', e => {
@@ -791,6 +827,7 @@ function renderRecipes() {
   const groups = new Map(), sm = stockMap();
   S.recipes.forEach(r => { if (!groups.has(r.dish)) groups.set(r.dish, []); groups.get(r.dish).push(r); });
   const dishes = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'vi'));
+  $('#rSub').textContent = dishes.length + ' món đã lưu';
   $('#recipeList').innerHTML = dishes.length ? dishes.map(d => `<details class="card group" data-k="r-${esc(d)}"${dOpen('r-' + d)}>
     <summary class="row between"><h3>${esc(d)}</h3><span class="muted">${groups.get(d).length} nguyên liệu</span></summary>
     <div class="row" style="margin:8px 0"><button class="link" data-act="cook-dish" data-dish="${esc(d)}">🍳 Nấu</button><button class="link" data-act="edit-dish" data-dish="${esc(d)}">✏️ Sửa món</button><button class="link danger" data-act="del-dish" data-dish="${esc(d)}">🗑</button></div>
