@@ -96,6 +96,9 @@ details[open]>summary::after{transform:rotate(45deg)}
 details.item[open]>summary{margin-bottom:8px}
 details.item:not([open]):hover,.list>details.card:not([open]):hover{background:var(--input)}
 #stockList .stats{grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
+#stockList .stats.s4{grid-template-columns:repeat(4,1fr)}
+.lot{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.lot.single{border-top:0;margin-top:0;padding-top:0}
 .sugg .grow{min-width:0}
 .sugg button{flex-shrink:0}
 .item,.card{min-width:0}
@@ -512,9 +515,9 @@ function renderImports(st) {
 }
 
 let stockFilter = 'all', editStock = null;
-function lotHtml(s) {
-  return `<div class="lot" style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
-      <div class="top"><span class="name">Nhập ${dmy(s.date)}</span>${badge(s.status)}</div>
+function lotHtml(s, single) { // single: nguyên liệu chỉ có 1 lần nhập -> không lặp phần tổng
+  return `<div class="lot${single ? ' single' : ''}">
+      ${single ? `<div class="muted" style="margin-bottom:2px">Nhập ${dmy(s.date)}</div>` : `<div class="top"><span class="name">Nhập ${dmy(s.date)}</span>${badge(s.status)}</div>`}
       <div class="bar ${s.status === 'ok' ? '' : s.status}"><i style="width:${Math.round(s.ratio * 100)}%"></i></div>
       <div class="stats">
         <div><small>Còn lại</small>${gm(s.remaining)}</div>
@@ -557,14 +560,15 @@ function renderStock(st) {
   $('#stockList').innerHTML = merged.length ? merged.map(g => `
     <details class="item" data-k="g-${esc(g.k)}"${dOpen('g-' + g.k) || (g.arr.some(s => s.id === editStock) ? ' open' : '')}>
       <summary class="top"><span class="name">${esc(g.name)}</span>${badge(g.status)}</summary>
-      <div class="bar ${g.status === 'ok' ? '' : g.status}"><i style="width:${Math.round(g.ratio * 100)}%"></i></div>
-      <div class="stats">
+      ${g.arr.length > 1 ? `<div class="bar ${g.status === 'ok' ? '' : g.status}"><i style="width:${Math.round(g.ratio * 100)}%"></i></div>
+      <div class="stats s4">
         <div><small>Còn lại</small>${gm(g.remaining)}</div>
         <div><small>Tổng nhập</small>${gm(g.grams)}</div>
         <div><small>Đã dùng</small>${gm(g.used)}</div>
         <div><small>Tỷ lệ</small>${num(g.ratio * 100)}%</div>
       </div>
-      ${g.arr.map(lotHtml).join('')}
+      <div class="muted">Gồm ${g.arr.length} lần nhập:</div>` : ''}
+      ${g.arr.map(s => lotHtml(s, g.arr.length === 1)).join('')}
     </details>`).join('') : `<div class="empty">${st.length ? 'Không có nguyên liệu phù hợp bộ lọc.' : 'Kho đang trống. Hãy nhập hàng ở tab Nhập kho.'}</div>`;
 }
 $('#stockList').addEventListener('submit', e => {
