@@ -498,12 +498,13 @@ function lotHtml(s) {
 function renderStock(st) {
   const q = norm($('#sSearch').value);
   const groups = new Map();
-  st.filter(s => norm(s.name).includes(q)).forEach(s => { const k = norm(s.name); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
+  const baseName = s => s.name.replace(/\s+\d+$/, ''); // bỏ số đếm cuối tên: "Tỏi cô đơn 1" → "Tỏi cô đơn"
+  st.filter(s => norm(baseName(s)).includes(q)).forEach(s => { const k = norm(baseName(s)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); });
   const merged = [...groups.entries()].map(([k, arr]) => {
     const grams = arr.reduce((a, s) => a + s.grams, 0), remaining = arr.reduce((a, s) => a + Math.max(0, s.remaining), 0);
     const ratio = grams > 0 ? remaining / grams : 0;
     const status = remaining <= 0 ? 'out' : (ratio <= 0.25 ? 'low' : 'ok');
-    return {k, name: arr[0].name, arr, grams, remaining, used: Math.max(0, grams - remaining), ratio, status};
+    return {k, name: baseName(arr[0]), arr, grams, remaining, used: Math.max(0, grams - remaining), ratio, status};
   }).filter(g => stockFilter === 'all' || g.status === stockFilter)
     .sort((a, b) => ({low: 0, ok: 1, out: 2}[a.status] - {low: 0, ok: 1, out: 2}[b.status]) || a.name.localeCompare(b.name, 'vi'));
   $('#stockList').innerHTML = merged.length ? merged.map(g => `
