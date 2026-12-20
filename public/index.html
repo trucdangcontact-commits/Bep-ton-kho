@@ -65,6 +65,11 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .item .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}
 .item .top+.line{border-top:0}
+details.item>summary,details.card>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:'\25B8';margin-left:8px;color:var(--muted);font-size:14px;flex-shrink:0}
+details[open]>summary::after{content:'\25BE'}
+details.item[open]>summary{margin-bottom:8px}
 .sugg .grow{min-width:0}
 .sugg button{flex-shrink:0}
 .item,.card{min-width:0}
@@ -438,12 +443,18 @@ function renderAll() {
   renderImports(st); renderStock(st); renderCookRows(); renderSuggest(st); renderCooks(); renderRecipes();
 }
 
+const openSet = new Set(); // các mục đang mở (giữ lại khi vẽ lại)
+const dOpen = k => openSet.has(k) ? ' open' : '';
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.k) return;
+  if (d.open) openSet.add(d.dataset.k); else openSet.delete(d.dataset.k);
+}, true);
 function renderImports(st) {
   $('#iCount').textContent = st.length + ' mặt hàng';
   const list = [...st].sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name, 'vi'));
   $('#importList').innerHTML = list.length ? list.map(s => `
-    <div class="item">
-      <div class="top"><span class="name">${esc(s.name)}</span><span class="muted">${dmy(s.date)}</span></div>
+    <details class="item" data-k="i-${s.id}"${dOpen('i-' + s.id)}>
+      <summary class="top"><span class="name">${esc(s.name)}</span><span class="muted">${dmy(s.date)}</span></summary>
       <div class="stats">
         <div><small>Nhập</small>${gm(s.grams)}</div>
         <div><small>Số phần</small>${num(s.portions)}</div>
@@ -452,7 +463,7 @@ function renderImports(st) {
         <div><small>Còn lại</small>${gm(s.remaining)}</div>
       </div>
       <div class="row"><button class="link" data-act="edit-import" data-id="${s.id}">✏️ Sửa</button><button class="link danger" data-act="del-import" data-id="${s.id}">🗑 Xóa</button></div>
-    </div>`).join('') : '<div class="empty">Chưa có nguyên liệu nào.<br>Thêm nguyên liệu đầu tiên ở form phía trên.</div>';
+    </details>`).join('') : '<div class="empty">Chưa có nguyên liệu nào.<br>Thêm nguyên liệu đầu tiên ở form phía trên.</div>';
 }
 
 let stockFilter = 'all', editStock = null;
@@ -461,8 +472,8 @@ function renderStock(st) {
   const list = st.filter(s => (stockFilter === 'all' || s.status === stockFilter) && norm(s.name).includes(q))
     .sort((a, b) => ({out: 0, low: 1, ok: 2}[a.status] - {out: 0, low: 1, ok: 2}[b.status]) || a.name.localeCompare(b.name, 'vi'));
   $('#stockList').innerHTML = list.length ? list.map(s => `
-    <div class="item">
-      <div class="top"><span class="name">${esc(s.name)}</span>${badge(s.status)}</div>
+    <details class="item" data-k="s-${s.id}"${dOpen('s-' + s.id) || (editStock === s.id ? ' open' : '')}>
+      <summary class="top"><span class="name">${esc(s.name)}</span>${badge(s.status)}</summary>
       <div class="bar ${s.status === 'ok' ? '' : s.status}"><i style="width:${Math.round(s.ratio * 100)}%"></i></div>
       <div class="stats">
         <div><small>Còn lại</small>${gm(s.remaining)}</div>
@@ -488,7 +499,7 @@ function renderStock(st) {
         <div class="muted" style="margin-bottom:8px">Sửa “Đã dùng (phần)” thì số gam còn lại tự tính theo (và ngược lại).</div>
         <div class="row"><button class="btn small" type="submit">💾 Lưu</button><button class="link" type="button" data-act="cancel-stock">Hủy</button></div>
       </form>` : `<div class="row"><button class="link" data-act="edit-stock" data-id="${s.id}">✏️ Sửa tồn kho</button></div>`}
-    </div>`).join('') : `<div class="empty">${st.length ? 'Không có nguyên liệu phù hợp bộ lọc.' : 'Kho đang trống. Hãy nhập hàng ở tab Nhập kho.'}</div>`;
+    </details>`).join('') : `<div class="empty">${st.length ? 'Không có nguyên liệu phù hợp bộ lọc.' : 'Kho đang trống. Hãy nhập hàng ở tab Nhập kho.'}</div>`;
 }
 $('#stockList').addEventListener('submit', e => {
   e.preventDefault();
@@ -685,13 +696,13 @@ function cookGroups() { // gom các nguyên liệu cùng một lần nấu (cùn
 function renderCooks() {
   const sm = stockMap(), list = cookGroups();
   $('#cCount').textContent = list.length + ' lượt';
-  $('#cookList').innerHTML = list.length ? list.map(g => `<div class="item"><div class="top"><span class="name">${esc(g.dish)}</span><span class="muted">${fmtTs(g.ts)}</span></div>
+  $('#cookList').innerHTML = list.length ? list.map(g => `<details class="item" data-k="c-${esc(g.ts)}|${esc(norm(g.dish))}"${dOpen('c-' + g.ts + '|' + norm(g.dish))}><summary class="top"><span class="name">${esc(g.dish)}</span><span class="muted">${fmtTs(g.ts)}</span></summary>
     ${g.items.map(c => {
       const st = sm.get(norm(c.ingredient)), p = c.portions > 0 ? c.portions : (st && st.per > 0 ? c.grams / st.per : null); // lượt cũ chỉ có gam: quy ra số phần theo kho
       return `<div class="line"><div class="grow">${esc(c.ingredient)} — <b>${p != null ? pn(p) + ' phần' : gm(c.grams)}</b>${p != null ? ` <span class="muted">(≈ ${gm(c.grams)})</span>` : ''}</div>
         <button class="link danger" data-act="del-cook" data-id="${c.id}" aria-label="Xóa nguyên liệu này">✕</button></div>`;
     }).join('')}
-    <div class="row" style="margin-top:8px"><button class="link" data-act="edit-cook" data-ids="${g.items.map(c => c.id).join(',')}">✏️ Sửa lượt nấu</button><button class="link danger" data-act="del-session" data-ids="${g.items.map(c => c.id).join(',')}">🗑 Xóa cả lượt</button></div></div>`).join('')
+    <div class="row" style="margin-top:8px"><button class="link" data-act="edit-cook" data-ids="${g.items.map(c => c.id).join(',')}">✏️ Sửa lượt nấu</button><button class="link danger" data-act="del-session" data-ids="${g.items.map(c => c.id).join(',')}">🗑 Xóa cả lượt</button></div></details>`).join('')
     : '<div class="empty">Chưa nấu món nào.</div>';
 }
 
@@ -748,11 +759,12 @@ function renderRecipes() {
   const groups = new Map(), sm = stockMap();
   S.recipes.forEach(r => { if (!groups.has(r.dish)) groups.set(r.dish, []); groups.get(r.dish).push(r); });
   const dishes = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'vi'));
-  $('#recipeList').innerHTML = dishes.length ? dishes.map(d => `<div class="card group">
-    <div class="row between"><h3>${esc(d)}</h3><div class="row"><button class="link" data-act="cook-dish" data-dish="${esc(d)}">🍳 Nấu</button><button class="link" data-act="edit-dish" data-dish="${esc(d)}">✏️ Sửa món</button><button class="link danger" data-act="del-dish" data-dish="${esc(d)}">🗑</button></div></div>
+  $('#recipeList').innerHTML = dishes.length ? dishes.map(d => `<details class="card group" data-k="r-${esc(d)}"${dOpen('r-' + d)}>
+    <summary class="row between"><h3>${esc(d)}</h3><span class="muted">${groups.get(d).length} nguyên liệu</span></summary>
+    <div class="row" style="margin:8px 0"><button class="link" data-act="cook-dish" data-dish="${esc(d)}">🍳 Nấu</button><button class="link" data-act="edit-dish" data-dish="${esc(d)}">✏️ Sửa món</button><button class="link danger" data-act="del-dish" data-dish="${esc(d)}">🗑</button></div>
     ${groups.get(d).map(r => `<div class="line"><div class="grow"><b>${esc(r.ingredient)}</b> — ${pn(r.portions)} phần${sm.has(norm(r.ingredient)) ? ` (≈ ${gm(r.portions * sm.get(norm(r.ingredient)).per)})` : ''}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ''}</div>
       <button class="link danger" data-act="del-recipe" data-id="${r.id}" aria-label="Xóa nguyên liệu">✕</button></div>`).join('')}
-  </div>`).join('') : '<div class="empty">Chưa có công thức nào.</div>';
+  </details>`).join('') : '<div class="empty">Chưa có công thức nào.</div>';
 }
 
 /* ---------- Các nút bấm trong danh sách ---------- */
