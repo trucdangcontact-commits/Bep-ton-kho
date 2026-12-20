@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2f6f4f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#2f6f4f">
 <title>Bếp Thông Minh</title>
 <style>
 :root{
@@ -882,5 +886,6 @@ if (dirty) setSync('pending'); else setSync(hasCache ? 'saving' : 'loading');
 if (!hasCache) $('#loading').hidden = false; // lần đầu: chờ tải dữ liệu online để khỏi hiện dữ liệu tạm
 (dirty ? push() : pull()).finally(() => { $('#loading').hidden = true; });
 </script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
 </body>
 </html>
