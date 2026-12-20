@@ -502,7 +502,7 @@ function renderStock(st) {
     const status = remaining <= 0 ? 'out' : (ratio <= 0.25 ? 'low' : 'ok');
     return {k, name: arr[0].name, arr, grams, remaining, used: Math.max(0, grams - remaining), ratio, status};
   }).filter(g => stockFilter === 'all' || g.status === stockFilter)
-    .sort((a, b) => ({out: 0, low: 1, ok: 2}[a.status] - {out: 0, low: 1, ok: 2}[b.status]) || a.name.localeCompare(b.name, 'vi'));
+    .sort((a, b) => ({low: 0, ok: 1, out: 2}[a.status] - {low: 0, ok: 1, out: 2}[b.status]) || a.name.localeCompare(b.name, 'vi'));
   $('#stockList').innerHTML = merged.length ? merged.map(g => `
     <details class="item" data-k="g-${esc(g.k)}"${dOpen('g-' + g.k) || (g.arr.some(s => s.id === editStock) ? ' open' : '')}>
       <summary class="top"><span class="name">${esc(g.name)}</span>${badge(g.status)}</summary>
