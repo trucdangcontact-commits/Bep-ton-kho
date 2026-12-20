@@ -66,6 +66,9 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px
 .item .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;align-items:baseline}
 .item .top+.line{border-top:0}
 details.item>summary,details.card>summary{list-style:none;cursor:pointer}
+#stockList .stats{grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}
+#stockList .stats div{padding:4px 7px;font-size:13px}
+#stockList .stats small{font-size:10.5px}
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:'\25B8';margin-left:8px;color:var(--muted);font-size:14px;flex-shrink:0}
 details[open]>summary::after{content:'\25BE'}
@@ -489,7 +492,7 @@ function lotHtml(s) {
         </div>
         <div class="muted" style="margin-bottom:8px">Sửa “Đã dùng (phần)” thì số gam còn lại tự tính theo (và ngược lại).</div>
         <div class="row"><button class="btn small" type="submit">💾 Lưu</button><button class="link" type="button" data-act="cancel-stock">Hủy</button></div>
-      </form>` : `<div class="row"><button class="link" data-act="edit-stock" data-id="${s.id}">✏️ Sửa tồn kho</button></div>`}
+      </form>` : `<div class="row"><button class="link" data-act="edit-stock" data-id="${s.id}">✏️ Sửa tồn kho</button>${s.status !== 'out' ? `<button class="link danger" data-act="quick-out" data-id="${s.id}">⛔ Hết hàng</button>` : ''}</div>`}
     </div>`;
 }
 function renderStock(st) {
@@ -788,6 +791,13 @@ document.addEventListener('click', e => {
   const {act, id, dish} = b.dataset;
   if (act === 'edit-stock') { editStock = id; renderStock(computeStock()); const f = document.querySelector('.sedit input[name=rem]'); if (f) { f.focus(); f.select(); } }
   else if (act === 'cancel-stock') { editStock = null; renderStock(computeStock()); }
+  else if (act === 'quick-out') {
+    const imp = S.imports.find(i => i.id === id); if (!imp) return;
+    const used = computeStock().find(x => x.id === id).used;
+    const adj = r1(0 - (imp.grams - used)); // đưa số còn lại về 0
+    if (Math.abs(adj) < 0.05) delete imp.adj; else imp.adj = adj;
+    delete imp.manual; save(); renderAll(); toast(`Đã đặt “${imp.name}” là Hết hàng`);
+  }
   else if (act === 'edit-import') {
     const i = S.imports.find(x => x.id === id); if (!i) return;
     editImport = id; $('#iName').value = i.name; $('#iGrams').value = i.grams; $('#iPortions').value = i.portions; $('#iDate').value = i.date;
