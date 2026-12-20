@@ -147,7 +147,6 @@ nav button.on{color:var(--brand)}
   <!-- 3. NẤU ĂN -->
   <section class="view" id="v-nau" hidden>
     <h2>🍳 Thực Đơn &amp; Nấu Ăn</h2>
-    <p class="hint">Chọn món, nhập số phần dùng của từng nguyên liệu rồi bấm xác nhận để trừ kho.</p>
     <div class="card">
       <div class="field"><label for="cDish">Tên món ăn</label><input id="cDish" list="dishList" placeholder="Chọn từ công thức hoặc gõ tên mới" autocomplete="off"></div>
       <div class="field"><label for="cDate">Ngày giờ nấu</label><input id="cDate" type="datetime-local"></div>
@@ -167,7 +166,6 @@ nav button.on{color:var(--brand)}
   <!-- 4. CÔNG THỨC -->
   <section class="view" id="v-congthuc" hidden>
     <h2>📖 Công Thức Món Ăn</h2>
-    <p class="hint">Nhập nhiều nguyên liệu cho một món rồi lưu một lần. Số phần tính theo số phần chia của nguyên liệu trong kho (có thể nhập 0,5 hoặc 1,5). Bấm ✏️ Sửa món để chỉnh cả món.</p>
     <form class="card" id="fRecipe" autocomplete="off">
       <div class="field"><label for="rDish">Tên món ăn</label><input id="rDish" list="dishList" placeholder="VD: Ba rọi kho tiêu" required></div>
       <label>Nguyên liệu và số phần sử dụng</label>
@@ -181,7 +179,6 @@ nav button.on{color:var(--brand)}
   <!-- 5. CÀI ĐẶT -->
   <section class="view" id="v-caidat" hidden>
     <h2>⚙️ Dữ liệu &amp; Sao lưu</h2>
-    <p class="hint">Mọi thay đổi được tự động lưu <b>online</b> trên máy chủ, nên mở trên điện thoại hay máy tính đều thấy cùng một kho. Nếu mất mạng, app giữ tạm trên máy rồi tự lưu lên khi có mạng lại. File sao lưu chỉ là bản dự phòng thêm.</p>
     <div class="card"><button class="btn block" id="bSync">🔄 Đồng bộ ngay</button></div>
     <div class="card">
       <button class="btn block" id="bExport">⬇️ Xuất file sao lưu (.json)</button>
